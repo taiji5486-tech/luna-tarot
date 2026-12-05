@@ -21,7 +21,8 @@
     spread: 'ppa',
     cards: [],
     flipped: [false, false, false],
-    busy: false
+    busy: false,
+    fortune: { zodiac: null, horoscope: null }
   };
 
   var SPREADS = {
@@ -69,6 +70,9 @@
     renderSpreadChooser();
     renderDreamChips();
     renderDreamResults($('dreamSearch').value);
+    renderFortunePickers();
+    refreshFortune('zodiac');
+    refreshFortune('horoscope');
     $('drawBtn').textContent = state.cards.length ? t('again') : t('ctaDraw');
     if (state.cards.length) renderSpread(true);
     if (state.cards.length && state.flipped.indexOf(true) > -1) updateResultText();
@@ -367,20 +371,27 @@
     toastTimer = setTimeout(function () { el.classList.remove('show'); }, 2200);
   }
 
-  /* ---------- product CTA ---------- */
+  /* ---------- product CTA (one block per panel) ---------- */
   function applyProduct() {
     var ko = state.lang === 'ko';
     var url = ko ? DATA.links.kmong : DATA.links.gumroad;
     var sep = url.indexOf('?') > -1 ? '&' : '?';
-    var cta = $('productCta');
-    cta.href = url + sep + DATA.links.utm;
-    cta.textContent = ko ? '크몽에서 보기' : t('productCta');
-    $('productTitle').textContent = ko ? '오늘 리딩을 1년 계획으로 바꿔 보세요' : t('productTitle');
-    $('productBody').textContent = ko
+    var ctaText = ko ? '크몽에서 보기' : t('productCta');
+    var title = ko ? '오늘 리딩을 1년 계획으로 바꿔 보세요' : t('productTitle');
+    var body = ko
       ? '무료 리딩은 오늘의 스냅샷이에요. 2027 월급배분 자동 가계부·부업 수익관리 세트로 12개월을 숫자로 잡아 두면, 카드가 말한 변화를 실제 계획으로 만들 수 있어요.'
       : t('productBody');
-    $('productBadge').textContent = ko ? '세이지노트 추천' : t('productBadge');
-    cta.setAttribute('rel', 'noopener sponsored');
+    var badge = ko ? '세이지노트 추천' : t('productBadge');
+
+    document.querySelectorAll('[data-product="cta"]').forEach(function (a) {
+      a.href = url + sep + DATA.links.utm;
+      a.textContent = ctaText;
+      a.setAttribute('rel', 'noopener sponsored');
+      a.setAttribute('target', '_blank');
+    });
+    document.querySelectorAll('[data-product="title"]').forEach(function (el) { el.textContent = title; });
+    document.querySelectorAll('[data-product="body"]').forEach(function (el) { el.textContent = body; });
+    document.querySelectorAll('[data-product="badge"]').forEach(function (el) { el.textContent = badge; });
   }
 
   /* ---------- dreams ---------- */
@@ -450,6 +461,282 @@
     return hits.length;
   }
 
+  /* ---------- zodiac & horoscope ---------- */
+  var SIGN_GLYPHS = {
+    aries: '♈', taurus: '♉', gemini: '♊', cancer: '♋', leo: '♌', virgo: '♍',
+    libra: '♎', scorpio: '♏', sagittarius: '♐', capricorn: '♑', aquarius: '♒', pisces: '♓'
+  };
+
+  function fortuneMeta(kind, key) {
+    var list = kind === 'zodiac' ? DATA.zodiac.animals : DATA.horoscope.signs;
+    for (var i = 0; i < list.length; i++) if (list[i].key === key) return list[i];
+    return null;
+  }
+
+  function fortuneName(kind, key) {
+    var pack = state.pack[kind] || {};
+    var base = (pack.names && pack.names[key]) || key;
+    return kind === 'zodiac' ? base + (state.pack.ui.zodiacSuffix || '') : base;
+  }
+
+  function fortuneSymbol(kind, key) {
+    if (kind === 'zodiac') {
+      var meta = fortuneMeta('zodiac', key);
+      return meta ? meta.emoji : '';
+    }
+    return SIGN_GLYPHS[key] || '';
+  }
+
+  /* today's set for one item, chosen by the local date (same all day, changes tomorrow) */
+  function fortuneSet(kind, key) {
+    var pack = state.pack[kind];
+    if (!pack || !pack.sets || !pack.sets[key]) return null;
+    return DATA.fortune.pick(DATA.fortune.dayKey(new Date()), key, pack.sets[key]);
+  }
+
+  function shortYears(years) {
+    return years.slice(-3).join('·');
+  }
+
+  function localizedRange(sign) {
+    try {
+      var fmt = new Intl.DateTimeFormat(state.pack.ui.dateLocale, { month: 'short', day: 'numeric' });
+      var fm = Number(sign.from.slice(0, 2)), fd = Number(sign.from.slice(3, 5));
+      var tm = Number(sign.to.slice(0, 2)), td = Number(sign.to.slice(3, 5));
+      var a = new Date(2001, fm - 1, fd);
+      var b = new Date(2001 + (sign.from > sign.to ? 1 : 0), tm - 1, td);
+      return fmt.format(a) + ' – ' + fmt.format(b);
+    } catch (e) { return sign.range; }
+  }
+
+  function longDate() {
+    try {
+      return new Intl.DateTimeFormat(state.pack.ui.dateLocale, {
+        year: 'numeric', month: 'long', day: 'numeric', weekday: 'long'
+      }).format(new Date());
+    } catch (e) { return DATA.fortune.dayKey(new Date()); }
+  }
+
+  function renderFortunePickers() {
+    if (!DATA.zodiac || !DATA.horoscope) return;
+    renderPicker('zodiac', DATA.zodiac.order, $('zodiacPickLabel'), $('zodiacPicker'));
+    renderPicker('horoscope', DATA.horoscope.order, $('horoscopePickLabel'), $('horoscopePicker'));
+  }
+
+  function renderPicker(kind, order, labelEl, box) {
+    if (!box) return;
+    if (labelEl) labelEl.textContent = t(kind === 'zodiac' ? 'fortunePickZodiac' : 'fortunePickSign');
+    box.setAttribute('aria-label', t(kind === 'zodiac' ? 'zodiacTitle' : 'horoscopeTitle'));
+    box.innerHTML = '';
+    order.forEach(function (key) {
+      var meta = fortuneMeta(kind, key);
+      if (!meta) return;
+      var b = document.createElement('button');
+      b.type = 'button';
+      b.className = 'pick' + (state.fortune[kind] === key ? ' active' : '');
+      b.setAttribute('data-key', key);
+      b.setAttribute('aria-pressed', state.fortune[kind] === key ? 'true' : 'false');
+
+      var emoji = document.createElement('span');
+      emoji.className = 'emoji';
+      emoji.setAttribute('aria-hidden', 'true');
+      emoji.textContent = fortuneSymbol(kind, key);
+
+      var name = document.createElement('span');
+      name.className = 'pick-name';
+      name.textContent = fortuneName(kind, key);
+
+      var sub = document.createElement('span');
+      sub.className = 'sub';
+      sub.textContent = kind === 'zodiac'
+        ? shortYears(meta.years)
+        : meta.from.replace('-', '.') + '–' + meta.to.replace('-', '.');
+
+      b.appendChild(emoji);
+      b.appendChild(name);
+      b.appendChild(sub);
+      b.addEventListener('click', function () { showFortune(kind, key, 'picker'); });
+      box.appendChild(b);
+    });
+  }
+
+  function updatePickerSelection(kind) {
+    var box = $(kind + 'Picker');
+    if (!box) return;
+    Array.prototype.forEach.call(box.children, function (b) {
+      var on = b.getAttribute('data-key') === state.fortune[kind];
+      b.classList.toggle('active', on);
+      b.setAttribute('aria-pressed', on ? 'true' : 'false');
+    });
+  }
+
+  function showFortune(kind, key, source) {
+    if (!fortuneMeta(kind, key) || !fortuneSet(kind, key)) return;
+    state.fortune[kind] = key;
+    renderFortuneCard(kind, key);
+    var empty = $(kind + 'Empty');
+    if (empty) empty.hidden = true;
+    var box = $(kind + 'Result');
+    if (box) box.hidden = false;
+    updatePickerSelection(kind);
+    if (source !== 'hash') {
+      try { history.replaceState(null, '', '#f=' + kind + '-' + key); } catch (e) {}
+      if (box && box.scrollIntoView) box.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
+    track('fortune_view', {
+      fortune_type: kind,
+      item: key,
+      language: state.lang,
+      date: DATA.fortune.dayKey(new Date()),
+      source: source || 'select'
+    });
+  }
+
+  /* redraw the open card in the current language without tracking or moving the page */
+  function refreshFortune(kind) {
+    var key = state.fortune[kind];
+    if (!key) return;
+    if (!fortuneSet(kind, key)) { state.fortune[kind] = null; return; }
+    renderFortuneCard(kind, key);
+    var empty = $(kind + 'Empty');
+    if (empty) empty.hidden = true;
+    var box = $(kind + 'Result');
+    if (box) box.hidden = false;
+  }
+
+  function renderFortuneCard(kind, key) {
+    var box = $(kind + 'Result');
+    if (!box) return;
+    box.innerHTML = '';
+    var meta = fortuneMeta(kind, key);
+    var set = fortuneSet(kind, key);
+    if (!meta || !set) { box.hidden = true; return; }
+
+    var card = document.createElement('article');
+    card.className = 'fortune-card';
+
+    var head = document.createElement('div');
+    head.className = 'fortune-head';
+    var sym = document.createElement('span');
+    sym.className = 'fortune-symbol';
+    sym.setAttribute('aria-hidden', 'true');
+    sym.textContent = fortuneSymbol(kind, key);
+    var headText = document.createElement('div');
+    var h3 = document.createElement('h3');
+    h3.textContent = fortuneName(kind, key);
+    var metaLine = document.createElement('p');
+    metaLine.className = 'fortune-meta';
+    metaLine.textContent = kind === 'zodiac'
+      ? t('fortuneYearsLabel') + ' · ' + meta.years.join(' · ')
+      : t('fortuneDateRange') + ' · ' + localizedRange(meta);
+    headText.appendChild(h3);
+    headText.appendChild(metaLine);
+    head.appendChild(sym);
+    head.appendChild(headText);
+    card.appendChild(head);
+
+    var dateP = document.createElement('p');
+    dateP.className = 'fortune-date';
+    dateP.textContent = longDate();
+    card.appendChild(dateP);
+
+    [['fortuneOverall', set.general],
+     ['fortuneWealth', set.wealth],
+     ['fortuneLove', set.love],
+     ['fortuneCaution', set.caution]].forEach(function (row) {
+      var div = document.createElement('div');
+      div.className = 'fortune-row';
+      var label = document.createElement('span');
+      label.className = 'f-label';
+      label.textContent = t(row[0]);
+      var p = document.createElement('p');
+      p.textContent = row[1];
+      div.appendChild(label);
+      div.appendChild(p);
+      card.appendChild(div);
+    });
+
+    var lucky = document.createElement('p');
+    lucky.className = 'lucky';
+    var dot = document.createElement('i');
+    dot.style.background = DATA.colors[set.color] || '#e8c479';
+    var colorSpan = document.createElement('span');
+    colorSpan.textContent = t('luckyColor') + ' ' + (state.pack.colors[set.color] || set.color);
+    var numSpan = document.createElement('span');
+    numSpan.className = 'lucky-num';
+    var numDot = document.createElement('span');
+    numDot.className = 'dot';
+    numDot.setAttribute('aria-hidden', 'true');
+    numDot.textContent = '·';
+    numSpan.appendChild(numDot);
+    numSpan.appendChild(document.createTextNode(' ' + t('luckyNumber') + ' ' + set.number));
+    lucky.appendChild(dot);
+    lucky.appendChild(colorSpan);
+    lucky.appendChild(numSpan);
+    card.appendChild(lucky);
+
+    var match = document.createElement('p');
+    match.className = 'fortune-match';
+    match.appendChild(document.createTextNode(
+      t(kind === 'zodiac' ? 'fortuneMatchZodiac' : 'fortuneMatchSign') + ' '));
+    var strong = document.createElement('strong');
+    strong.textContent = (kind === 'zodiac' ? fortuneSymbol('zodiac', set.match) + ' ' : '') + fortuneName(kind, set.match);
+    match.appendChild(strong);
+    card.appendChild(match);
+
+    var actions = document.createElement('div');
+    actions.className = 'fortune-actions';
+    var shareBtn = document.createElement('button');
+    shareBtn.type = 'button';
+    shareBtn.className = 'btn btn-primary';
+    shareBtn.textContent = t('share');
+    shareBtn.addEventListener('click', function () { shareFortune(kind, key); });
+    var copyBtn = document.createElement('button');
+    copyBtn.type = 'button';
+    copyBtn.className = 'btn btn-ghost';
+    copyBtn.textContent = t('copy');
+    copyBtn.addEventListener('click', function () { copyText(fortuneShareText(kind, key)); });
+    actions.appendChild(shareBtn);
+    actions.appendChild(copyBtn);
+    card.appendChild(actions);
+
+    box.appendChild(card);
+
+    var note = document.createElement('p');
+    note.className = 'fortune-note';
+    note.textContent = t('fortuneDailyNote');
+    box.appendChild(note);
+  }
+
+  function fortuneShareText(kind, key) {
+    var set = fortuneSet(kind, key);
+    if (!set) return '';
+    var lines = [t(kind === 'zodiac' ? 'fortuneShareIntroZodiac' : 'fortuneShareIntroSign')];
+    lines.push(fortuneName(kind, key) + ' — ' + t('fortuneOverall') + ': ' + set.general);
+    lines.push(t('luckyColor') + ' ' + (state.pack.colors[set.color] || set.color) +
+      ' · ' + t('luckyNumber') + ' ' + set.number);
+    lines.push(location.origin + location.pathname + '#f=' + kind + '-' + key);
+    return lines.join('\n');
+  }
+
+  function shareFortune(kind, key) {
+    var text = fortuneShareText(kind, key);
+    if (navigator.share) {
+      navigator.share({ title: state.pack.ui.brand, text: text }).catch(function () {});
+    } else {
+      copyText(text);
+    }
+  }
+
+  function readFortuneHash() {
+    var m = /f=(zodiac|horoscope)-([a-z]+)/.exec(location.hash || '');
+    if (!m || !fortuneMeta(m[1], m[2])) return false;
+    showFortune(m[1], m[2], 'hash');
+    var tab = document.querySelector('.tab[data-tab="' + m[1] + '"]');
+    if (tab) tab.click();
+    return true;
+  }
+
   /* ---------- tabs ---------- */
   function setupTabs() {
     var tabs = document.querySelectorAll('.tab');
@@ -489,6 +776,9 @@
         readHash();
         $('deck').classList.add('hidden');
         document.querySelector('.tab[data-tab="tarot"]').click();
+      } else if (/f=(zodiac|horoscope)-/.test(location.hash)) {
+        readFortuneHash();
+        $('deck').classList.add('hidden');
       }
     });
 
@@ -533,26 +823,30 @@
       }, 120);
     });
 
-    var cta = $('productCta');
-    if (cta) {
-      cta.addEventListener('click', function () {
-        track('cta_click', {
-          link_domain: state.lang === 'ko' ? 'kmong' : 'gumroad',
-          link_url: String(cta.href).split('?')[0],
-          language: state.lang
-        });
+    document.addEventListener('click', function (e) {
+      var a = e.target && e.target.closest ? e.target.closest('[data-product="cta"]') : null;
+      if (!a) return;
+      track('cta_click', {
+        link_domain: state.lang === 'ko' ? 'kmong' : 'gumroad',
+        link_url: String(a.href).split('?')[0],
+        language: state.lang,
+        section: (a.closest('.panel') || {}).id || 'tarot'
       });
-    }
+    });
 
     var yearEl = $('year');
     if (yearEl) yearEl.textContent = String(new Date().getFullYear());
 
     setupTabs();
-    if (!readHash()) { renderSpreadChooser(); }
-    else {
+    renderFortunePickers();
+    if (readHash()) {
       /* hash link opened: land on the reading */
       $('deck').classList.add('hidden');
       document.querySelector('.tab[data-tab="tarot"]').click();
+    } else if (readFortuneHash()) {
+      $('deck').classList.add('hidden');
+    } else {
+      renderSpreadChooser();
     }
     updateLangBadge();
   }

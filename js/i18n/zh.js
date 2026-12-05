@@ -2,8 +2,8 @@
 window.LUNA_I18N = window.LUNA_I18N || {};
 window.LUNA_I18N.zh = {
   meta: {
-    title: 'Luna Tarot — 免費三牌占卜與夢境辭典',
-    desc: '免費每日塔羅與夢境解析，支援 7 種語言。抽三張牌、找出幸運色與幸運數字，再查查你的夢境象徵代表什麼。'
+    title: 'Luna Tarot — 今日塔羅 · 解夢 · 生肖 · 星座',
+    desc: '免費的塔羅三張牌、32種夢境解析，以及生肖與星座今日運勢，七種語言、免註冊。'
   },
   ui: {
     brand: 'Luna Tarot',
@@ -11,7 +11,7 @@ window.LUNA_I18N.zh = {
     navTarot: '塔羅',
     navDreams: '夢境',
     heroTitle: '今天的牌想告訴你什麼？',
-    heroSub: '30 秒完成免費三牌占卜。免註冊、免付費，只留一分鐘給自己。',
+    heroSub: '三張塔羅、解夢、生肖與星座運勢，30秒就能看完，免費且免註冊。',
     ctaDraw: '洗牌並抽三張牌',
     spreadLabel: '選擇牌陣',
     spreadPpa: '過去 · 現在 · 建議',

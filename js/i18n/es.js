@@ -2,8 +2,8 @@
 window.LUNA_I18N = window.LUNA_I18N || {};
 window.LUNA_I18N.es = {
   meta: {
-    title: 'Luna Tarot — Tirada de 3 cartas gratis y diccionario de sueños',
-    desc: 'Tarot diario gratis y significados de los sueños en 7 idiomas. Saca tres cartas, descubre tu color y número de la suerte y busca qué significa tu sueño.'
+    title: 'Luna Tarot — Tarot, sueños, zodiaco y horóscopo',
+    desc: 'Tarot gratis de tres cartas, diccionario de sueños y tu zodiaco chino y horóscopo de hoy, en 7 idiomas y sin registro.'
   },
   ui: {
     brand: 'Luna Tarot',
@@ -11,7 +11,7 @@ window.LUNA_I18N.es = {
     navTarot: 'Tarot',
     navDreams: 'Sueños',
     heroTitle: '¿Qué dicen las cartas hoy?',
-    heroSub: 'Una tirada de 3 cartas gratis en 30 segundos. Sin registro ni pagos: solo un minuto de calma para ti.',
+    heroSub: 'Tarot de tres cartas, diccionario de sueños y tu horóscopo de hoy en 30 segundos. Gratis y sin registro.',
     ctaDraw: 'Barajar y sacar 3 cartas',
     spreadLabel: 'Elige tu tirada',
     spreadPpa: 'Pasado · Presente · Consejo',

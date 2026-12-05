@@ -2,8 +2,8 @@
 window.LUNA_I18N = window.LUNA_I18N || {};
 window.LUNA_I18N.id = {
   meta: {
-    title: 'Luna Tarot — Ramalan 3 Kartu Gratis & Kamus Mimpi',
-    desc: 'Ramalan tarot harian gratis dan arti mimpi dalam 7 bahasa. Ambil tiga kartu, temukan warna dan angka keberuntunganmu, lalu cari arti simbol mimpimu.'
+    title: 'Luna Tarot — Tarot, arti mimpi, shio & zodiak',
+    desc: 'Tarot tiga kartu gratis, kamus mimpi 32 simbol, serta ramalan shio dan zodiak hari ini dalam 7 bahasa, tanpa mendaftar.'
   },
   ui: {
     brand: 'Luna Tarot',
@@ -11,7 +11,7 @@ window.LUNA_I18N.id = {
     navTarot: 'Tarot',
     navDreams: 'Mimpi',
     heroTitle: 'Apa kata kartu hari ini?',
-    heroSub: 'Ramalan 3 kartu gratis dalam 30 detik. Tanpa daftar, tanpa bayar — cukup satu menit tenang untuk diri sendiri.',
+    heroSub: 'Tarot tiga kartu, arti mimpi, serta ramalan shio dan zodiak hari ini dalam 30 detik. Gratis, tanpa mendaftar.',
     ctaDraw: 'Kocok & ambil 3 kartu',
     spreadLabel: 'Pilih susunan kartu',
     spreadPpa: 'Masa Lalu · Sekarang · Saran',

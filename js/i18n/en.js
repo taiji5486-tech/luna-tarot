@@ -2,8 +2,8 @@
 window.LUNA_I18N = window.LUNA_I18N || {};
 window.LUNA_I18N.en = {
   meta: {
-    title: 'Luna Tarot — Free 3-Card Reading & Dream Dictionary',
-    desc: 'Free daily tarot reading and dream meanings in 7 languages. Draw three cards, meet your lucky color and number, and look up what your dream symbols mean.'
+    title: 'Luna Tarot — Tarot, Dream Meanings, Zodiac & Horoscope',
+    desc: 'Free daily tarot reading, a 32-symbol dream dictionary, and today\'s Chinese zodiac and horoscope in 7 languages. No sign-up.'
   },
   ui: {
     brand: 'Luna Tarot',
@@ -11,7 +11,7 @@ window.LUNA_I18N.en = {
     navTarot: 'Tarot',
     navDreams: 'Dreams',
     heroTitle: 'What do the cards say today?',
-    heroSub: 'A free 3-card reading in 30 seconds. No sign-up, no payment — just a quiet minute for yourself.',
+    heroSub: 'A free 3-card tarot reading, dream meanings, and today\'s zodiac and horoscope — 30 seconds, no sign-up.',
     ctaDraw: 'Shuffle & draw 3 cards',
     spreadLabel: 'Choose your spread',
     spreadPpa: 'Past · Present · Advice',

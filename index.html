@@ -3,15 +3,15 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Luna Tarot — Free 3-Card Reading &amp; Dream Dictionary</title>
-<meta name="description" content="Free daily tarot reading and dream meanings in 7 languages. Draw three cards, meet your lucky color and number, and look up what your dream symbols mean.">
+<title>Luna Tarot — Tarot, Dream Meanings, Zodiac &amp; Horoscope</title>
+<meta name="description" content="Free daily tarot reading, a 32-symbol dream dictionary, and today's Chinese zodiac and horoscope in 7 languages. No sign-up.">
 <meta name="theme-color" content="#07030f">
 <meta name="color-scheme" content="dark">
 <meta name="robots" content="index, follow">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Luna Tarot">
-<meta property="og:title" content="Luna Tarot — Free 3-Card Reading &amp; Dream Dictionary">
-<meta property="og:description" content="Draw three cards and look up your dream symbols. Free, in 7 languages, no sign-up.">
+<meta property="og:title" content="Luna Tarot — Tarot, Dream Meanings, Zodiac &amp; Horoscope">
+<meta property="og:description" content="Tarot, dream meanings, and today's Chinese zodiac and horoscope. Free, in 7 languages, no sign-up.">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="favicon.svg">
@@ -46,7 +46,7 @@
   "operatingSystem": "Any",
   "inLanguage": ["en", "es", "pt", "ru", "zh-Hant", "id", "ko"],
   "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" },
-  "description": "Free 3-card tarot reading and a dream dictionary with 32 symbols, in seven languages."
+  "description": "Free 3-card tarot reading, a dream dictionary with 32 symbols, and today's Chinese zodiac and horoscope, in seven languages."
 }
 </script>
 </head>
@@ -118,10 +118,10 @@
 
       <!-- ================= PRODUCT CTA ================= -->
       <aside class="product" aria-labelledby="productTitle">
-        <span class="badge" id="productBadge">Reader's pick</span>
-        <h3 id="productTitle">Want the full year, not just a snapshot?</h3>
-        <p id="productBody">The 2027 Paycheck &amp; Budget Tracker turns today's intentions into a plan.</p>
-        <a id="productCta" class="btn btn-primary" href="#" rel="noopener sponsored" target="_blank">See the 2027 tracker</a>
+        <span class="badge" id="productBadge" data-product="badge">Reader's pick</span>
+        <h3 id="productTitle" data-product="title">Want the full year, not just a snapshot?</h3>
+        <p id="productBody" data-product="body">The 2027 Paycheck &amp; Budget Tracker turns today's intentions into a plan.</p>
+        <a id="productCta" class="btn btn-primary product-cta" data-product="cta" href="#" rel="noopener sponsored" target="_blank">See the 2027 tracker</a>
       </aside>
 
       <!-- ================= HOW IT WORKS ================= -->
@@ -146,6 +146,13 @@
           <div>
             <h3 data-i18n="how3t">Dreams, at any hour</h3>
             <p data-i18n="how3">The dream dictionary covers 32 symbols.</p>
+          </div>
+        </div>
+        <div class="how-item">
+          <span class="how-num" aria-hidden="true">4</span>
+          <div>
+            <h3 data-i18n="how4t">Zodiac and stars, every day</h3>
+            <p data-i18n="how4">Your birth-year animal and your sign each get a reading for today.</p>
           </div>
         </div>
       </section>
@@ -185,8 +192,63 @@
       </div>
     </section>
 
+    <!-- ================= CHINESE ZODIAC (12 animals) ================= -->
+    <section id="panel-zodiac" class="panel" aria-labelledby="zodiacTitle">
+      <div class="section-head">
+        <h2 id="zodiacTitle" data-i18n="zodiacTitle">Today's Chinese zodiac</h2>
+        <p data-i18n="zodiacSub">Twelve animals, one for each birth year. Pick yours for the reading of the day.</p>
+      </div>
+
+      <span class="label" id="zodiacPickLabel" data-i18n="fortunePickZodiac">Choose your animal</span>
+      <div id="zodiacPicker" class="picker" role="group" aria-label="Chinese zodiac"></div>
+
+      <p class="field-note" data-i18n="fortuneYearNote">Birth years follow the lunar new year.</p>
+
+      <p id="zodiacEmpty" class="fortune-empty" data-i18n="fortuneEmptyZodiac">Pick your animal above and the reading for today appears here.</p>
+      <div id="zodiacResult" class="fortune" hidden aria-live="polite"></div>
+
+      <aside class="product" aria-labelledby="productTitleZ">
+        <span class="badge" data-product="badge">Reader's pick</span>
+        <h3 id="productTitleZ" data-product="title">Want the full year, not just a snapshot?</h3>
+        <p data-product="body">The 2027 Paycheck &amp; Budget Tracker turns today's intentions into a plan.</p>
+        <a class="btn btn-primary product-cta" data-product="cta" href="#" rel="noopener sponsored" target="_blank">See the 2027 tracker</a>
+      </aside>
+
+      <!-- AD SLOT · zodiac -->
+      <div class="ad-slot" data-ad-slot="zodiac" aria-hidden="true">
+        <span class="ad-star">✦</span>
+      </div>
+    </section>
+
+    <!-- ================= HOROSCOPE (12 signs) ================= -->
+    <section id="panel-horoscope" class="panel" aria-labelledby="horoscopeTitle">
+      <div class="section-head">
+        <h2 id="horoscopeTitle" data-i18n="horoscopeTitle">Today's horoscope</h2>
+        <p data-i18n="horoscopeSub">Pick your sign by birthday and see the shape of your day.</p>
+      </div>
+
+      <span class="label" id="horoscopePickLabel" data-i18n="fortunePickSign">Choose your sign</span>
+      <div id="horoscopePicker" class="picker" role="group" aria-label="Horoscope"></div>
+
+      <p id="horoscopeEmpty" class="fortune-empty" data-i18n="fortuneEmptySign">Pick your sign above and the reading for today appears here.</p>
+      <div id="horoscopeResult" class="fortune" hidden aria-live="polite"></div>
+
+      <aside class="product" aria-labelledby="productTitleH">
+        <span class="badge" data-product="badge">Reader's pick</span>
+        <h3 id="productTitleH" data-product="title">Want the full year, not just a snapshot?</h3>
+        <p data-product="body">The 2027 Paycheck &amp; Budget Tracker turns today's intentions into a plan.</p>
+        <a class="btn btn-primary product-cta" data-product="cta" href="#" rel="noopener sponsored" target="_blank">See the 2027 tracker</a>
+      </aside>
+
+      <!-- AD SLOT · horoscope -->
+      <div class="ad-slot" data-ad-slot="horoscope" aria-hidden="true">
+        <span class="ad-star">✦</span>
+      </div>
+    </section>
+
     <footer class="footer">
       <p class="moon" aria-hidden="true">☾ ✦ ☾</p>
+      <p class="services" data-i18n="footerServices">Tarot · Dreams · Zodiac · Horoscope</p>
       <p data-i18n="footerDisclaimer">For fun and self-reflection. Readings are not medical, legal or financial advice.</p>
       <p data-i18n="footerNote">No account, no payment — the readings stay on your device.</p>
       <p>© <span id="year">2026</span> Luna Tarot · <a href="privacy.html" style="color:inherit">Privacy</a></p>
@@ -200,6 +262,12 @@
   </button>
   <button class="tab" type="button" data-tab="dreams" role="tab" aria-selected="false">
     <span class="ico" aria-hidden="true">☾</span><span data-i18n="navDreams">Dreams</span>
+  </button>
+  <button class="tab" type="button" data-tab="zodiac" role="tab" aria-selected="false">
+    <span class="ico" aria-hidden="true">🐉</span><span data-i18n="navZodiac">Zodiac</span>
+  </button>
+  <button class="tab" type="button" data-tab="horoscope" role="tab" aria-selected="false">
+    <span class="ico" aria-hidden="true">☉</span><span data-i18n="navHoroscope">Horoscope</span>
   </button>
 </nav>
 
@@ -217,7 +285,7 @@
 
 <noscript>
   <p style="padding:24px;color:#efe9fb;font-family:sans-serif">
-    Luna Tarot needs JavaScript for the card shuffle and the dream search. Please enable it and reload.
+    Luna Tarot needs JavaScript for the card shuffle, the dream search and the zodiac readings. Please enable it and reload.
   </p>
 </noscript>
 
@@ -230,6 +298,15 @@
 <script src="js/i18n/zh.js" defer></script>
 <script src="js/i18n/id.js" defer></script>
 <script src="js/i18n/ko.js" defer></script>
+<!-- zodiac & horoscope: meta + per-language fortune packs (additive, load after the base packs) -->
+<script src="js/zodiac_horoscope_meta.js" defer></script>
+<script src="js/i18n/fortune_en.js" defer></script>
+<script src="js/i18n/fortune_es.js" defer></script>
+<script src="js/i18n/fortune_pt.js" defer></script>
+<script src="js/i18n/fortune_ru.js" defer></script>
+<script src="js/i18n/fortune_zh.js" defer></script>
+<script src="js/i18n/fortune_id.js" defer></script>
+<script src="js/i18n/fortune_ko.js" defer></script>
 <script src="js/app.js" defer></script>
 </body>
 </html>

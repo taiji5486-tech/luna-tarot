@@ -1,7 +1,7 @@
 {
   "name": "Luna Tarot — Free Tarot & Dream Dictionary",
   "short_name": "Luna Tarot",
-  "description": "Free 3-card tarot reading and dream meanings in 7 languages.",
+  "description": "Free tarot, dream meanings, and today\u2019s Chinese zodiac and horoscope in 7 languages.",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",

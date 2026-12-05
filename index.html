@@ -1,0 +1,235 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Luna Tarot — Free 3-Card Reading &amp; Dream Dictionary</title>
+<meta name="description" content="Free daily tarot reading and dream meanings in 7 languages. Draw three cards, meet your lucky color and number, and look up what your dream symbols mean.">
+<meta name="theme-color" content="#07030f">
+<meta name="color-scheme" content="dark">
+<meta name="robots" content="index, follow">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Luna Tarot">
+<meta property="og:title" content="Luna Tarot — Free 3-Card Reading &amp; Dream Dictionary">
+<meta property="og:description" content="Draw three cards and look up your dream symbols. Free, in 7 languages, no sign-up.">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="favicon.svg">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="stylesheet" href="css/style.css">
+
+<!-- Google Analytics 4 -->
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-96320J0GLP"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+  gtag('config', 'G-96320J0GLP');
+</script>
+
+<!--
+  ============================================================
+  GOOGLE ADSENSE — paste your loader here after approval.
+  Replace ca-pub-XXXXXXXXXXXXXXXX with the publisher ID
+  (currently pub-3861507261921824 on the AdSense account).
+
+  <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-XXXXXXXXXXXXXXXX" crossorigin="anonymous"></script>
+  ============================================================
+-->
+
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "WebApplication",
+  "name": "Luna Tarot",
+  "applicationCategory": "LifestyleApplication",
+  "operatingSystem": "Any",
+  "inLanguage": ["en", "es", "pt", "ru", "zh-Hant", "id", "ko"],
+  "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" },
+  "description": "Free 3-card tarot reading and a dream dictionary with 32 symbols, in seven languages."
+}
+</script>
+</head>
+<body>
+<div class="app">
+
+  <header class="top">
+    <a class="brand" href="./" aria-label="Luna Tarot">
+      <span class="brand-mark" aria-hidden="true">☾</span>
+      <span data-i18n="brand">Luna Tarot</span>
+    </a>
+    <button id="langBtn" class="lang-btn" type="button" aria-haspopup="dialog" aria-label="Language">
+      <span class="globe" aria-hidden="true">🌐</span><span id="langCurrent">EN</span>
+    </button>
+  </header>
+
+  <main>
+    <!-- ================= TAROT ================= -->
+    <section id="panel-tarot" class="panel active" aria-labelledby="heroTitle">
+
+      <div class="hero">
+        <p class="date" id="dateLine"></p>
+        <h1 id="heroTitle" data-i18n="heroTitle">What do the cards say today?</h1>
+        <p data-i18n="heroSub">A free 3-card reading in 30 seconds.</p>
+      </div>
+
+      <!-- AD SLOT · top
+           Empty by design: it reserves natural space between the intro and the spread.
+           After AdSense approval, delete the <span class="ad-star"> and paste your unit here:
+           <ins class="adsbygoogle" style="display:block" data-ad-client="ca-pub-XXXXXXXXXXXXXXXX"
+                data-ad-slot="0000000000" data-ad-format="auto" data-full-width-responsive="true"></ins>
+           <script>(adsbygoogle = window.adsbygoogle || []).push({});</script>  -->
+      <div class="ad-slot" data-ad-slot="top" aria-hidden="true">
+        <span class="ad-star">✦</span>
+      </div>
+
+      <div class="spread-wrap">
+        <span class="label" id="spreadLabel" data-i18n="spreadLabel">Choose your spread</span>
+        <div class="spread-tabs" role="group" aria-label="Spread">
+          <button id="spreadPpa" class="spread-tab active" type="button" data-i18n="spreadPpa">Past · Present · Advice</button>
+          <button id="spreadLma" class="spread-tab" type="button" data-i18n="spreadLma">Love · Money · Action</button>
+        </div>
+      </div>
+
+      <div class="deck-wrap">
+        <div id="deck" class="deck" aria-hidden="true"></div>
+      </div>
+
+      <button id="drawBtn" class="btn btn-primary" type="button" data-i18n="ctaDraw">Shuffle &amp; draw 3 cards</button>
+
+      <div id="spreadArea" class="spread" aria-live="polite"></div>
+
+      <p id="spreadHint" class="hint" hidden>
+        <span data-i18n="tapHint">Tap a card to turn it over</span><button id="revealAllBtn" class="reveal-all" type="button" data-i18n="revealAll">Turn all</button>
+      </p>
+
+      <section id="resultSection" class="result" hidden aria-live="polite">
+        <div class="result-head">
+          <h2 id="resultTitle">Your three cards</h2>
+          <span class="keyword"><span data-i18n="keyWord">Today's key word</span><strong id="keyWord"></strong></span>
+        </div>
+        <div id="resultCards"></div>
+        <div class="result-actions">
+          <button id="shareBtn" class="btn btn-primary" type="button" data-i18n="share">Share</button>
+          <button id="copyBtn" class="btn btn-ghost" type="button" data-i18n="copy">Copy text</button>
+          <button id="againBtn" class="btn btn-ghost" type="button" style="grid-column:1/-1" data-i18n="again">Draw again</button>
+        </div>
+      </section>
+
+      <!-- ================= PRODUCT CTA ================= -->
+      <aside class="product" aria-labelledby="productTitle">
+        <span class="badge" id="productBadge">Reader's pick</span>
+        <h3 id="productTitle">Want the full year, not just a snapshot?</h3>
+        <p id="productBody">The 2027 Paycheck &amp; Budget Tracker turns today's intentions into a plan.</p>
+        <a id="productCta" class="btn btn-primary" href="#" rel="noopener sponsored" target="_blank">See the 2027 tracker</a>
+      </aside>
+
+      <!-- ================= HOW IT WORKS ================= -->
+      <section class="how" aria-labelledby="howTitle">
+        <h2 id="howTitle" data-i18n="howTitle">How your reading works</h2>
+        <div class="how-item">
+          <span class="how-num" aria-hidden="true">1</span>
+          <div>
+            <h3 data-i18n="how1t">Three cards, one question</h3>
+            <p data-i18n="how1">Shuffle with your question in mind.</p>
+          </div>
+        </div>
+        <div class="how-item">
+          <span class="how-num" aria-hidden="true">2</span>
+          <div>
+            <h3 data-i18n="how2t">Major Arcana only</h3>
+            <p data-i18n="how2">This free deck uses the 22 Major Arcana.</p>
+          </div>
+        </div>
+        <div class="how-item">
+          <span class="how-num" aria-hidden="true">3</span>
+          <div>
+            <h3 data-i18n="how3t">Dreams, at any hour</h3>
+            <p data-i18n="how3">The dream dictionary covers 32 symbols.</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- AD SLOT · mid — same idea as the top slot: paste the AdSense unit here after approval. -->
+      <div class="ad-slot" data-ad-slot="mid" aria-hidden="true">
+        <span class="ad-star">✦</span>
+      </div>
+    </section>
+
+    <!-- ================= DREAMS ================= -->
+    <section id="panel-dreams" class="panel" aria-labelledby="dreamTitle">
+      <div class="section-head">
+        <h2 id="dreamTitle" data-i18n="dreamTitle">Dream dictionary</h2>
+        <p data-i18n="dreamSub">What did you see? Type it.</p>
+      </div>
+
+      <div class="search-wrap">
+        <input id="dreamSearch" type="search" autocomplete="off" spellcheck="false"
+               data-i18n-ph="dreamSearchPh" placeholder="Search a symbol (e.g. snake)" aria-label="Dream symbol search">
+        <span class="glass" aria-hidden="true">⌕</span>
+      </div>
+
+      <div id="noResult" class="no-result" hidden>
+        <strong id="noResultText">No match yet.</strong>
+        <span id="noResultHint">Try a simpler word.</span>
+      </div>
+
+      <div id="dreamResults" aria-live="polite"></div>
+
+      <span class="label" id="popularLabel" data-i18n="popular">Popular symbols</span>
+      <div id="dreamChips" class="chips"></div>
+
+      <!-- AD SLOT · dreams -->
+      <div class="ad-slot" data-ad-slot="dreams" aria-hidden="true">
+        <span class="ad-star">✦</span>
+      </div>
+    </section>
+
+    <footer class="footer">
+      <p class="moon" aria-hidden="true">☾ ✦ ☾</p>
+      <p data-i18n="footerDisclaimer">For fun and self-reflection. Readings are not medical, legal or financial advice.</p>
+      <p data-i18n="footerNote">No account, no payment — the readings stay on your device.</p>
+      <p>© <span id="year">2026</span> Luna Tarot · <a href="privacy.html" style="color:inherit">Privacy</a></p>
+    </footer>
+  </main>
+</div>
+
+<nav class="tabbar" role="tablist" aria-label="Sections">
+  <button class="tab active" type="button" data-tab="tarot" role="tab" aria-selected="true">
+    <span class="ico" aria-hidden="true">✦</span><span data-i18n="navTarot">Tarot</span>
+  </button>
+  <button class="tab" type="button" data-tab="dreams" role="tab" aria-selected="false">
+    <span class="ico" aria-hidden="true">☾</span><span data-i18n="navDreams">Dreams</span>
+  </button>
+</nav>
+
+<div id="langSheet" class="sheet" role="dialog" aria-modal="true" aria-hidden="true">
+  <div class="sheet-box">
+    <div class="sheet-head">
+      <h2 data-i18n="langTitle">Language</h2>
+      <button id="sheetClose" class="sheet-close" type="button" data-i18n="close">Close</button>
+    </div>
+    <div id="langList" class="lang-list"></div>
+  </div>
+</div>
+
+<div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+<noscript>
+  <p style="padding:24px;color:#efe9fb;font-family:sans-serif">
+    Luna Tarot needs JavaScript for the card shuffle and the dream search. Please enable it and reload.
+  </p>
+</noscript>
+
+<script src="js/data.js" defer></script>
+<script src="js/art.js" defer></script>
+<script src="js/i18n/en.js" defer></script>
+<script src="js/i18n/es.js" defer></script>
+<script src="js/i18n/pt.js" defer></script>
+<script src="js/i18n/ru.js" defer></script>
+<script src="js/i18n/zh.js" defer></script>
+<script src="js/i18n/id.js" defer></script>
+<script src="js/i18n/ko.js" defer></script>
+<script src="js/app.js" defer></script>
+</body>
+</html>

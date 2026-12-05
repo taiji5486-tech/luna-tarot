@@ -1,0 +1,16 @@
+{
+  "name": "Luna Tarot — Free Tarot & Dream Dictionary",
+  "short_name": "Luna Tarot",
+  "description": "Free 3-card tarot reading and dream meanings in 7 languages.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#07030f",
+  "theme_color": "#07030f",
+  "lang": "en",
+  "categories": ["lifestyle", "entertainment"],
+  "icons": [
+    { "src": "favicon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" }
+  ]
+}

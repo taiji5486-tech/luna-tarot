@@ -377,9 +377,9 @@
     var url = ko ? DATA.links.kmong : DATA.links.gumroad;
     var sep = url.indexOf('?') > -1 ? '&' : '?';
     var ctaText = ko ? '크몽에서 보기' : t('productCta');
-    var title = ko ? '오늘 리딩을 1년 계획으로 바꿔 보세요' : t('productTitle');
+    var title = ko ? 'Luna\'s Paycheck Budget & 100-Day Savings Challenge' : t('productTitle');
     var body = ko
-      ? '무료 리딩은 오늘의 스냅샷이에요. 2027 월급배분 자동 가계부·부업 수익관리 세트로 12개월을 숫자로 잡아 두면, 카드가 말한 변화를 실제 계획으로 만들 수 있어요.'
+      ? '오늘의 느낌 말고 1년 계획으로. 2027년 12개월 시트와 자동 합계, 순자산 페이지까지 한 번에 받아 엑셀과 구글시트에서 쓰세요.'
       : t('productBody');
     var badge = ko ? '세이지노트 추천' : t('productBadge');
 

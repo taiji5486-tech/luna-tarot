@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Luna Tarot — Tarot, Dream Meanings, Zodiac &amp; Horoscope</title>
-<meta name="description" content="Free daily tarot reading, a 32-symbol dream dictionary, and today's Chinese zodiac and horoscope in 7 languages. No sign-up.">
+<meta name="description" content="Free daily tarot reading, a 32-symbol dream dictionary, today's Chinese zodiac and horoscope, and the 2027 money horoscope preview (January – March) in 7 languages. No sign-up.">
 <meta name="theme-color" content="#07030f">
 <meta name="color-scheme" content="dark">
 <meta name="robots" content="index, follow">
@@ -157,6 +157,14 @@
         </div>
       </section>
 
+      <!-- ================= 2027 MONEY HOROSCOPE TEASER ================= -->
+      <button id="moneyTeaser" class="money-teaser" type="button" data-money-jump="tarot">
+        <span class="mt-badge" data-i18n="moneyTeaserBadge">2027</span>
+        <strong class="mt-title" data-i18n="moneyTeaserTitle">2027 Money Horoscope</strong>
+        <span class="mt-body" data-i18n="moneyTeaserBody">Twelve signs, three months free. Find what your sign does with money in January, February and March.</span>
+        <span class="mt-cta"><span data-i18n="moneyTeaserCta">Read your sign</span><span aria-hidden="true">→</span></span>
+      </button>
+
       <!-- AD SLOT · mid — same idea as the top slot: paste the AdSense unit here after approval. -->
       <div class="ad-slot" data-ad-slot="mid" aria-hidden="true">
         <span class="ad-star">✦</span>
@@ -225,6 +233,9 @@
       <div class="section-head">
         <h2 id="horoscopeTitle" data-i18n="horoscopeTitle">Today's horoscope</h2>
         <p data-i18n="horoscopeSub">Pick your sign by birthday and see the shape of your day.</p>
+        <button class="money-jump" type="button" data-money-jump="horoscope">
+          <span aria-hidden="true">☾</span><span data-i18n="moneyJump">2027 Money Horoscope · Jan – Mar free</span><span aria-hidden="true">↓</span>
+        </button>
       </div>
 
       <span class="label" id="horoscopePickLabel" data-i18n="fortunePickSign">Choose your sign</span>
@@ -239,6 +250,27 @@
         <p data-product="body">Want the full year, not just a snapshot? Monthly sheets, automatic totals and a net-worth page — one download, works in Excel and Google Sheets.</p>
         <a class="btn btn-primary product-cta" data-product="cta" href="#" rel="noopener sponsored" target="_blank">Get your copy</a>
       </aside>
+
+      <!-- ================= 2027 MONEY HOROSCOPE (Jan – Mar free preview) ================= -->
+      <section id="money2027" class="money" aria-labelledby="moneyTitle">
+        <div class="section-head">
+          <h2 id="moneyTitle" data-i18n="moneyTitle">2027 Money Horoscope</h2>
+          <p data-i18n="moneySub">Find your sign and read the money side of your year. January, February and March are free.</p>
+        </div>
+
+        <p class="money-disclaimer">
+          <span class="md-en" id="moneyDisclaimerEn">For entertainment only — not financial advice.</span>
+          <span class="md-local" id="moneyDisclaimerLocal" data-i18n="moneyDisclaimer">For entertainment only — not financial advice.</span>
+        </p>
+
+        <span class="label" id="moneyPickLabel" data-i18n="moneyPickLabel">Choose your sign</span>
+        <div id="moneyPicker" class="picker" role="group" aria-label="2027 Money Horoscope"></div>
+
+        <p id="moneyEmpty" class="fortune-empty" data-i18n="moneyEmpty">Pick your sign above to read January – March 2027.</p>
+        <div id="moneyResult" class="money-result" hidden aria-live="polite"></div>
+
+        <p class="money-note" data-i18n="moneyNote">Everyone born under a sign reads the same words — a yearly outlook, not a daily reading.</p>
+      </section>
 
       <!-- AD SLOT · horoscope -->
       <div class="ad-slot" data-ad-slot="horoscope" aria-hidden="true">
@@ -307,6 +339,10 @@
 <script src="js/i18n/fortune_zh.js" defer></script>
 <script src="js/i18n/fortune_id.js" defer></script>
 <script src="js/i18n/fortune_ko.js" defer></script>
+<!-- 2027 money horoscope: Jan – Mar free preview packs (EN and KO full, other five use the EN text) -->
+<script src="js/i18n/money_en.js" defer></script>
+<script src="js/i18n/money_ko.js" defer></script>
+<script src="js/i18n/money_fallback.js" defer></script>
 <script src="js/app.js" defer></script>
 </body>
 </html>

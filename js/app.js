@@ -22,8 +22,11 @@
     cards: [],
     flipped: [false, false, false],
     busy: false,
-    fortune: { zodiac: null, horoscope: null }
+    fortune: { zodiac: null, horoscope: null },
+    money: { sign: null }
   };
+
+  var activateTab = null;
 
   var SPREADS = {
     ppa: ['past', 'present', 'advice'],
@@ -73,6 +76,9 @@
     renderFortunePickers();
     refreshFortune('zodiac');
     refreshFortune('horoscope');
+    renderMoneyPicker();
+    refreshMoney();
+    applyMoneyDisclaimer();
     $('drawBtn').textContent = state.cards.length ? t('again') : t('ctaDraw');
     if (state.cards.length) renderSpread(true);
     if (state.cards.length && state.flipped.indexOf(true) > -1) updateResultText();
@@ -372,10 +378,15 @@
   }
 
   /* ---------- product CTA (one block per panel) ---------- */
+  /* Korean readers go to Kmong, everyone else to Gumroad. Same link for every book CTA. */
+  function bookLink() {
+    var url = state.lang === 'ko' ? DATA.links.kmong : DATA.links.gumroad;
+    var sep = url.indexOf('?') > -1 ? '&' : '?';
+    return url + sep + DATA.links.utm;
+  }
+
   function applyProduct() {
     var ko = state.lang === 'ko';
-    var url = ko ? DATA.links.kmong : DATA.links.gumroad;
-    var sep = url.indexOf('?') > -1 ? '&' : '?';
     var ctaText = ko ? '크몽에서 보기' : t('productCta');
     var title = ko ? 'Luna\'s Paycheck Budget & 100-Day Savings Challenge' : t('productTitle');
     var body = ko
@@ -384,7 +395,7 @@
     var badge = ko ? '세이지노트 추천' : t('productBadge');
 
     document.querySelectorAll('[data-product="cta"]').forEach(function (a) {
-      a.href = url + sep + DATA.links.utm;
+      a.href = bookLink();
       a.textContent = ctaText;
       a.setAttribute('rel', 'noopener sponsored');
       a.setAttribute('target', '_blank');
@@ -737,6 +748,262 @@
     return true;
   }
 
+  /* ---------- 2027 money horoscope (January – March free preview) ---------- */
+  /* Only the sign introduction and Jan/Feb/Mar live in the site packs. April to December
+     stay in the book appendix; nothing here renders or fetches them. */
+  var MONEY_MONTHS = ['jan', 'feb', 'mar'];
+  var MONEY_MONTH_INDEX = { jan: 0, feb: 1, mar: 2 };
+  var MONEY_EN_DISCLAIMER = 'For entertainment only — not financial advice.';
+
+  function moneyPack() {
+    var own = state.pack && state.pack.money2027;
+    if (own && own.intro && own.months) return { text: own, fallback: false };
+    var en = I18N.en && I18N.en.money2027;
+    return { text: en, fallback: true };
+  }
+
+  function monthName(index, style) {
+    try {
+      return new Intl.DateTimeFormat(state.pack.ui.dateLocale, { month: style || 'long' })
+        .format(new Date(2027, index, 1));
+    } catch (e) {
+      return ['January', 'February', 'March', 'April', 'May', 'June', 'July',
+        'August', 'September', 'October', 'November', 'December'][index];
+    }
+  }
+
+  function applyMoneyDisclaimer() {
+    var local = $('moneyDisclaimerLocal');
+    if (local) local.hidden = state.lang === 'en';
+  }
+
+  function renderMoneyPicker() {
+    var box = $('moneyPicker');
+    if (!box || !DATA.horoscope) return;
+    var label = $('moneyPickLabel');
+    if (label) label.textContent = t('moneyPickLabel');
+    box.setAttribute('aria-label', t('moneyTitle'));
+    box.innerHTML = '';
+    DATA.horoscope.order.forEach(function (key) {
+      var meta = fortuneMeta('horoscope', key);
+      if (!meta) return;
+      var on = state.money.sign === key;
+      var b = document.createElement('button');
+      b.type = 'button';
+      b.className = 'pick' + (on ? ' active' : '');
+      b.setAttribute('data-key', key);
+      b.setAttribute('aria-pressed', on ? 'true' : 'false');
+
+      var glyph = document.createElement('span');
+      glyph.className = 'emoji';
+      glyph.setAttribute('aria-hidden', 'true');
+      glyph.textContent = fortuneSymbol('horoscope', key);
+
+      var name = document.createElement('span');
+      name.className = 'pick-name';
+      name.textContent = fortuneName('horoscope', key);
+
+      var sub = document.createElement('span');
+      sub.className = 'sub';
+      sub.textContent = meta.from.replace('-', '.') + '–' + meta.to.replace('-', '.');
+
+      b.appendChild(glyph);
+      b.appendChild(name);
+      b.appendChild(sub);
+      b.addEventListener('click', function () { showMoneySign(key, 'picker'); });
+      box.appendChild(b);
+    });
+  }
+
+  function updateMoneyPickerSelection() {
+    var box = $('moneyPicker');
+    if (!box) return;
+    Array.prototype.forEach.call(box.children, function (b) {
+      var on = b.getAttribute('data-key') === state.money.sign;
+      b.classList.toggle('active', on);
+      b.setAttribute('aria-pressed', on ? 'true' : 'false');
+    });
+  }
+
+  function showMoneySign(key, source) {
+    if (!fortuneMeta('horoscope', key)) return;
+    if (!moneyPack().text) return;
+    state.money.sign = key;
+    renderMoneyCard(key);
+    var empty = $('moneyEmpty');
+    if (empty) empty.hidden = true;
+    var box = $('moneyResult');
+    if (box) box.hidden = false;
+    updateMoneyPickerSelection();
+    if (source !== 'hash') {
+      try { history.replaceState(null, '', '#money=' + key); } catch (e) {}
+      if (box && box.scrollIntoView) box.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
+    track('money_horoscope_view', {
+      sign: key,
+      language: state.lang,
+      year: 2027,
+      months: 'jan-mar',
+      source: source || 'picker'
+    });
+  }
+
+  /* redraw the open preview in the current language without tracking or moving the page */
+  function refreshMoney() {
+    var key = state.money.sign;
+    if (!key) return;
+    if (!fortuneMeta('horoscope', key) || !moneyPack().text) { state.money.sign = null; return; }
+    renderMoneyCard(key);
+    var empty = $('moneyEmpty');
+    if (empty) empty.hidden = true;
+    var box = $('moneyResult');
+    if (box) box.hidden = false;
+  }
+
+  function moneyMetaLine(meta) {
+    return t('fortuneDateRange') + ' · ' + localizedRange(meta);
+  }
+
+  function renderMoneyCard(key) {
+    var box = $('moneyResult');
+    if (!box) return;
+    var meta = fortuneMeta('horoscope', key);
+    var mp = moneyPack();
+    var text = mp.text;
+    if (!meta || !text || !text.intro[key] || !text.months[key]) { box.hidden = true; return; }
+    var months = text.months[key];
+
+    box.innerHTML = '';
+    var card = document.createElement('article');
+    card.className = 'fortune-card money-card';
+
+    /* head: glyph, sign name, dates */
+    var head = document.createElement('div');
+    head.className = 'fortune-head';
+    var sym = document.createElement('span');
+    sym.className = 'fortune-symbol';
+    sym.setAttribute('aria-hidden', 'true');
+    sym.textContent = fortuneSymbol('horoscope', key);
+    var headText = document.createElement('div');
+    var h3 = document.createElement('h3');
+    h3.textContent = fortuneName('horoscope', key);
+    var metaLine = document.createElement('p');
+    metaLine.className = 'fortune-meta';
+    metaLine.textContent = moneyMetaLine(meta);
+    headText.appendChild(h3);
+    headText.appendChild(metaLine);
+    head.appendChild(sym);
+    head.appendChild(headText);
+    card.appendChild(head);
+
+    var badge = document.createElement('span');
+    badge.className = 'money-badge';
+    badge.textContent = t('moneyPreviewBadge');
+    card.appendChild(badge);
+
+    if (mp.fallback && state.lang !== 'en') {
+      var fb = document.createElement('p');
+      fb.className = 'money-fallback';
+      fb.textContent = t('moneyFallbackNote');
+      card.appendChild(fb);
+    }
+
+    /* the sign's relationship with money, then the three free months */
+    var rows = [['moneyStyleLabel', text.intro[key]]].concat(
+      MONEY_MONTHS.map(function (m) { return [monthName(MONEY_MONTH_INDEX[m]), months[m]]; })
+    );
+    rows.forEach(function (row, i) {
+      var div = document.createElement('div');
+      div.className = 'fortune-row';
+      var label = document.createElement('span');
+      label.className = 'f-label';
+      label.textContent = i === 0 ? t(row[0]) : row[0];
+      var p = document.createElement('p');
+      p.textContent = row[1];
+      div.appendChild(label);
+      div.appendChild(p);
+      card.appendChild(div);
+    });
+
+    /* twelve month slots: three open, nine waiting in the book */
+    var strip = document.createElement('div');
+    strip.className = 'money-strip';
+    strip.setAttribute('aria-hidden', 'true');
+    for (var m = 0; m < 12; m++) {
+      var cell = document.createElement('span');
+      var free = m < 3;
+      cell.className = free ? 'free' : 'locked';
+      cell.textContent = monthName(m, 'short');
+      cell.title = free ? t('moneyPreviewBadge') : t('moneyLockedTitle');
+      strip.appendChild(cell);
+    }
+    card.appendChild(strip);
+
+    var stripNote = document.createElement('p');
+    stripNote.className = 'money-strip-note';
+    stripNote.textContent = t('moneyStripNote');
+    card.appendChild(stripNote);
+
+    /* the book: April – December plus the money traps and savings prescription */
+    var locked = document.createElement('div');
+    locked.className = 'money-locked';
+    var lBadge = document.createElement('span');
+    lBadge.className = 'money-badge';
+    lBadge.textContent = t('moneyCtaBadge');
+    var lh = document.createElement('h4');
+    lh.textContent = t('moneyLockedTitle');
+    var lp = document.createElement('p');
+    lp.textContent = t('moneyLockedBody');
+    var cta = document.createElement('a');
+    cta.className = 'btn btn-primary';
+    cta.setAttribute('data-money-cta', 'money2027');
+    cta.setAttribute('rel', 'noopener sponsored');
+    cta.setAttribute('target', '_blank');
+    cta.href = bookLink();
+    cta.textContent = t('moneyCta');
+    locked.appendChild(lBadge);
+    locked.appendChild(lh);
+    locked.appendChild(lp);
+    locked.appendChild(cta);
+    card.appendChild(locked);
+
+    /* disclaimer repeated where the book button is */
+    var disc = document.createElement('p');
+    disc.className = 'money-card-disc';
+    var enLine = document.createElement('span');
+    enLine.className = 'md-en';
+    enLine.textContent = MONEY_EN_DISCLAIMER;
+    disc.appendChild(enLine);
+    if (state.lang !== 'en') {
+      var localLine = document.createElement('span');
+      localLine.className = 'md-local';
+      localLine.textContent = t('moneyDisclaimer');
+      disc.appendChild(localLine);
+    }
+    card.appendChild(disc);
+
+    box.appendChild(card);
+  }
+
+  function readMoneyHash() {
+    var m = /money=([a-z]+)/.exec(location.hash || '');
+    if (!m || !fortuneMeta('horoscope', m[1])) return false;
+    showMoneySign(m[1], 'hash');
+    if (activateTab) activateTab('horoscope');
+    var sec = $('money2027');
+    if (sec) window.setTimeout(function () { sec.scrollIntoView({ block: 'start' }); }, 130);
+    return true;
+  }
+  function jumpToMoney(source) {
+    if (activateTab) activateTab('horoscope');
+    var sec = $('money2027');
+    track('money_horoscope_open', { source: source || 'teaser', language: state.lang, year: 2027 });
+    if (!sec) return;
+    window.setTimeout(function () {
+      sec.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }, 80);
+  }
+
   /* ---------- tabs ---------- */
   function setupTabs() {
     var tabs = document.querySelectorAll('.tab');
@@ -778,6 +1045,9 @@
         document.querySelector('.tab[data-tab="tarot"]').click();
       } else if (/f=(zodiac|horoscope)-/.test(location.hash)) {
         readFortuneHash();
+        $('deck').classList.add('hidden');
+      } else if (/money=[a-z]+/.test(location.hash)) {
+        readMoneyHash();
         $('deck').classList.add('hidden');
       }
     });
@@ -824,26 +1094,37 @@
     });
 
     document.addEventListener('click', function (e) {
-      var a = e.target && e.target.closest ? e.target.closest('[data-product="cta"]') : null;
+      var target = e.target && e.target.closest ? e.target : null;
+      if (!target || !target.closest) return;
+      var moneyCta = target.closest('[data-money-cta]');
+      var a = moneyCta || target.closest('[data-product="cta"]');
       if (!a) return;
       track('cta_click', {
         link_domain: state.lang === 'ko' ? 'kmong' : 'gumroad',
         link_url: String(a.href).split('?')[0],
         language: state.lang,
-        section: (a.closest('.panel') || {}).id || 'tarot'
+        section: moneyCta ? 'money2027' : ((a.closest('.panel') || {}).id || 'tarot')
+      });
+    });
+
+    document.querySelectorAll('[data-money-jump]').forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        jumpToMoney(btn.getAttribute('data-money-jump'));
       });
     });
 
     var yearEl = $('year');
     if (yearEl) yearEl.textContent = String(new Date().getFullYear());
 
-    setupTabs();
+    activateTab = setupTabs();
     renderFortunePickers();
     if (readHash()) {
       /* hash link opened: land on the reading */
       $('deck').classList.add('hidden');
       document.querySelector('.tab[data-tab="tarot"]').click();
     } else if (readFortuneHash()) {
+      $('deck').classList.add('hidden');
+    } else if (readMoneyHash()) {
       $('deck').classList.add('hidden');
     } else {
       renderSpreadChooser();

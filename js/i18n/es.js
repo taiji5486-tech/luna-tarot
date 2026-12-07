@@ -55,6 +55,7 @@ window.LUNA_I18N.es = {
     close: 'Cerrar',
     footerDisclaimer: 'Solo para entretenimiento y reflexión. Las lecturas no son consejo médico, legal ni financiero.',
     footerNote: 'Sin cuenta ni pagos: las lecturas se quedan en tu dispositivo.',
+    footerContact: 'Contacto y consultas',
     dateLocale: 'es-ES',
     dir: 'ltr'
   },

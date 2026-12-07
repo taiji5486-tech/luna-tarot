@@ -55,6 +55,7 @@ window.LUNA_I18N.zh = {
     close: '關閉',
     footerDisclaimer: '僅供娛樂與自我覺察，不構成醫療、法律或投資建議。',
     footerNote: '免帳號、免付費，占卜結果只留在你的裝置。',
+    footerContact: '聯絡與洽詢',
     dateLocale: 'zh-TW',
     dir: 'ltr'
   },

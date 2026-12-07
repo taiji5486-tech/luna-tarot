@@ -55,6 +55,7 @@ window.LUNA_I18N.id = {
     close: 'Tutup',
     footerDisclaimer: 'Hanya untuk hiburan dan refleksi diri. Ramalan bukan nasihat medis, hukum, atau keuangan.',
     footerNote: 'Tanpa akun, tanpa bayar — hasil ramalan tetap di perangkatmu.',
+    footerContact: 'Kontak & pertanyaan',
     dateLocale: 'id-ID',
     dir: 'ltr'
   },

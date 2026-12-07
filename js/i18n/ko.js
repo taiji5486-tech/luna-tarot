@@ -55,6 +55,7 @@ window.LUNA_I18N.ko = {
     close: '닫기',
     footerDisclaimer: '재미와 자기 성찰을 위한 내용입니다. 의료·법률·투자 조언이 아닙니다.',
     footerNote: '가입도 결제도 없이, 결과는 기기에만 남습니다.',
+    footerContact: '문의',
     dateLocale: 'ko-KR',
     dir: 'ltr'
   },
